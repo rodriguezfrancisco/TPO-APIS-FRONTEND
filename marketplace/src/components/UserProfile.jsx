@@ -32,12 +32,11 @@ const UserProfile = () => {
     const [currentPassword, setCurrentPassword] = useState('');
     const [password, setPassword] = useState('');
 
-    // Mensajes de feedback/validación y control para no repetir el GET de órdenes al editar
+    // Mensajes de feedback/validación
     const [validationError, setValidationError] = useState(null);
     const [message, setMessage] = useState(null);
-    const [ordersLoaded, setOrdersLoaded] = useState(false);
 
-    // Etapa de montaje: verificamos sesión y traemos perfil (si falta) y órdenes una sola vez
+    // Etapa de montaje: verificamos sesión y traemos el perfil si todavía no está en Redux
     useEffect(() => {
         if (!token) {
             navigate('/login');
@@ -46,11 +45,14 @@ const UserProfile = () => {
         if (!currentUser) {
             dispatch(fetchUsers(token));
         }
-        if (!ordersLoaded) {
+    }, [token, currentUser, dispatch, navigate]);
+
+    // Traemos las compras del usuario
+    useEffect(() => {
+        if (token) {
             dispatch(fetchOrders(token));
-            setOrdersLoaded(true);
         }
-    }, [token, currentUser, ordersLoaded, dispatch, navigate]);
+    }, [token, dispatch]);
 
     // Sincronizamos los inputs con los datos actuales del usuario en Redux
     useEffect(() => {

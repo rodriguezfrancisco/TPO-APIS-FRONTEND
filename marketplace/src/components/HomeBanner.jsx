@@ -10,11 +10,10 @@ const HomeBanner = () => {
     const dispatch = useDispatch();
     const { items: products } = useSelector((state) => state.product);
 
+    // Pedimos solo el primer producto, sin filtros, para el destacado del banner
     useEffect(() => {
-        if (products.length === 0) {
-            dispatch(fetchProducts({ page: 0, size: 12 }));
-        }
-    }, [products.length, dispatch]);
+        dispatch(fetchProducts({ page: 0, size: 1 }));
+    }, [dispatch]);
 
     const featuredProduct = products.length > 0 ? products[0] : null;
 

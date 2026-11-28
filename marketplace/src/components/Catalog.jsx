@@ -28,6 +28,7 @@ const Catalog = () => {
     const { items: products, page, totalPages, filters, loading, error } = useSelector((state) => state.product);
     const { items: categories } = useSelector((state) => state.category);
     const { items: cartItems, error: cartError } = useSelector((state) => state.cart);
+    const { items: orders } = useSelector((state) => state.order);
 
     // Estados locales solo para controlar los inputs y el orden visual
     const [search, setSearch] = useState(filters.keyword);
@@ -53,16 +54,11 @@ const Catalog = () => {
         }
     }, [categories.length, dispatch]);
 
-    // Pedimos los productos cuando cambia la página o los filtros aplicados
+    // Pedimos los productos cuando cambia la página o los filtros aplicados,
+    // y también después de una compra (orders cambia) para actualizar el stock
     useEffect(() => {
-        const params = { page, size: PAGE_SIZE };
-        if (filters.keyword) params.keyword = filters.keyword;
-        if (filters.categoryId) params.categoryId = filters.categoryId;
-        if (filters.minPrice !== '') params.minPrice = filters.minPrice;
-        if (filters.maxPrice !== '') params.maxPrice = filters.maxPrice;
-
-        dispatch(fetchProducts(params));
-    }, [page, filters, dispatch]);
+        dispatch(fetchProducts({ page, size: PAGE_SIZE, ...filters }));
+    }, [page, filters, orders.length, dispatch]);
 
     // Productos sin stock al final, y el resto según el orden elegido
     const visibleProducts = [...products].sort((a, b) => {
@@ -121,7 +117,7 @@ const Catalog = () => {
         setCartActionAttempted(true);
         dispatch(addToCart({
             token,
-            productId: product.id ?? product.id_product,
+            productId: product.id,
             quantity: 1
         }));
     };
@@ -216,7 +212,7 @@ const Catalog = () => {
                 {!loading && !error && visibleProducts.length > 0 && (
                     <div className="catalog-grid">
                         {visibleProducts.map((product) => {
-                            const productId = product.id ?? product.id_product;
+                            const productId = product.id;
                             const foundInCart = cartItems.find((item) => item.productId === productId);
                             const cartQuantity = foundInCart ? foundInCart.quantity : 0;
 

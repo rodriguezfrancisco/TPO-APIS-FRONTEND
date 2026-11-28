@@ -19,7 +19,6 @@ const Navbar = () => {
     // Estados locales solo de UI
     const [searchTerm, setSearchTerm] = useState('');
     const [isCartOpen, setIsCartOpen] = useState(false);
-    const [cartLoaded, setCartLoaded] = useState(false);
 
     // Cargamos los datos del usuario logueado si hay token y todavía no está en Redux
     useEffect(() => {
@@ -28,17 +27,12 @@ const Navbar = () => {
         }
     }, [token, currentUser, dispatch]);
 
-    // Cargamos el carrito una sola vez al iniciar sesión
+    // Cargamos el carrito al iniciar sesión (el efecto se vuelve a ejecutar solo si cambia el token)
     useEffect(() => {
-        if (!token) {
-            setCartLoaded(false);
-            return;
-        }
-        if (!cartLoaded) {
+        if (token) {
             dispatch(fetchCart(token));
-            setCartLoaded(true);
         }
-    }, [token, cartLoaded, dispatch]);
+    }, [token, dispatch]);
 
     const handleLogout = () => {
         dispatch(logout());

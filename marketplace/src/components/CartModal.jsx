@@ -24,7 +24,6 @@ const CartModal = ({ isOpen, onClose }) => {
     const { token } = useSelector((state) => state.user);
     const { items, total, loading: cartLoading, error: cartError } = useSelector((state) => state.cart);
     const { loading: orderLoading, error: orderError } = useSelector((state) => state.order);
-    const { items: products, selected: selectedProduct } = useSelector((state) => state.product);
 
     // Paso actual del modal: 1 (Carrito), 2 (Tus datos), 3 (Listo)
     const [step, setStep] = useState(1);
@@ -41,16 +40,6 @@ const CartModal = ({ isOpen, onClose }) => {
 
     const loading = cartLoading || orderLoading;
     const error = actionAttempted ? (step === 2 ? orderError : cartError) : null;
-
-    // Busca la miniatura en los productos cargados en Redux 
-    const getProductImageId = (productId) => {
-        const foundInCatalog = products.find((p) => p.id === productId);
-        if (foundInCatalog?.imageIds?.length > 0) return foundInCatalog.imageIds[0];
-        if (selectedProduct?.id === productId && selectedProduct?.imageIds?.length > 0) {
-            return selectedProduct.imageIds[0];
-        }
-        return null;
-    };
 
     // Sumar 1 unidad (+)
     const handleIncrease = (item) => {
@@ -158,7 +147,8 @@ const CartModal = ({ isOpen, onClose }) => {
                                 {/* Lista de productos */}
                                 <div className="cart-items-list">
                                     {items.map((item) => {
-                                        const imageId = getProductImageId(item.productId);
+                                        // La primera imagen del producto viene en cada ítem del carrito desde el backend
+                                        const imageId = item.imageId;
                                         return (
                                             <div key={item.id || item.productId} className="cart-item">
                                                 <div className="cart-item-img-box">

@@ -44,10 +44,11 @@ const SellerPanel = () => {
     const [localError, setLocalError] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [showInactive, setShowInactive] = useState(false);
-    const [sellerLoaded, setSellerLoaded] = useState(false);
     const [lastAction, setLastAction] = useState(null);
 
-    // Etapa de montaje: verificamos sesión, perfil, categorías y publicaciones del vendedor
+    const role = currentUser ? currentUser.role : null;
+
+    // Etapa de montaje: verificamos sesión, perfil y categorías
     useEffect(() => {
         if (!token) {
             navigate('/login');
@@ -59,11 +60,14 @@ const SellerPanel = () => {
         if (categories.length === 0) {
             dispatch(fetchCategories());
         }
-        if (currentUser && currentUser.role !== 'BUYER' && !sellerLoaded) {
+    }, [token, currentUser, categories.length, dispatch, navigate]);
+
+    // Publicaciones del vendedor: se piden una vez que conocemos su rol
+    useEffect(() => {
+        if (token && role && role !== 'BUYER') {
             dispatch(fetchSellerProducts(token));
-            setSellerLoaded(true);
         }
-    }, [token, currentUser, categories.length, sellerLoaded, dispatch, navigate]);
+    }, [token, role, dispatch]);
 
     // Selecciona la primera categoría disponible cuando se cargan
     useEffect(() => {
@@ -135,6 +139,12 @@ const SellerPanel = () => {
                 if (uploadProductImage.rejected.match(imgResult)) {
                     imageErrors = [...imageErrors, `No se pudo subir la imagen ${file.name}.`];
                 }
+            }
+
+            // El backend no devuelve las imágenes al subirlas: pedimos de nuevo
+            // los productos del vendedor para que la figura nueva muestre sus fotos
+            if (selectedFiles.length > 0) {
+                dispatch(fetchSellerProducts(token));
             }
 
             if (imageErrors.length > 0) {

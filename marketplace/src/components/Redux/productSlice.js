@@ -1,7 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import axios from 'axios';
 import { logout } from './userSlice';
-import { checkoutOrders } from './orderSlice';
 
 const BASE_URL = 'http://localhost:8080';
 const URL = `${BASE_URL}/products`;
@@ -33,16 +32,19 @@ export const createProduct = createAsyncThunk('product/createProduct', async (pr
   return data;
 });
 
-export const uploadProductImage = createAsyncThunk('product/uploadProductImage', async ({ token, productId, file }) => {
+// El backend responde solo "created" (no devuelve la imagen), por eso
+// después de subir las fotos el panel vuelve a pedir los productos del vendedor
+export const uploadProductImage = createAsyncThunk('product/uploadProductImage', async (imageData) => {
+  const { token, productId, file } = imageData;
   const formData = new FormData();
   formData.append('productId', productId);
   formData.append('name', file.name);
   formData.append('file', file);
 
-  const { data } = await axios.post(`${BASE_URL}/images`, formData, {
+  await axios.post(`${BASE_URL}/images`, formData, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  return { productId, image: data };
+  return productId;
 });
 
 export const updateProduct = createAsyncThunk('product/updateProduct', async (productData) => {
@@ -140,20 +142,8 @@ const productSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(uploadProductImage.fulfilled, (state, action) => {
+      .addCase(uploadProductImage.fulfilled, (state) => {
         state.loading = false;
-        const { productId, image } = action.payload;
-        const imageId = image?.id ?? image?.imageId;
-        if (!imageId) return;
-
-        const sellerProd = state.sellerItems.find((p) => p.id === productId);
-        if (sellerProd) {
-          sellerProd.imageIds = [...(sellerProd.imageIds || []), imageId];
-        }
-        const catalogProd = state.items.find((p) => p.id === productId);
-        if (catalogProd) {
-          catalogProd.imageIds = [...(catalogProd.imageIds || []), imageId];
-        }
       })
       .addCase(uploadProductImage.rejected, (state, action) => {
         state.loading = false;
@@ -197,25 +187,6 @@ const productSlice = createSlice({
       .addCase(disableProduct.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message;
-      })
-      // Descuenta stock localmente después de confirmar una compra (sin hacer otro GET)
-      .addCase(checkoutOrders.fulfilled, (state, action) => {
-        const orderItems = action.payload?.items || [];
-        for (const orderItem of orderItems) {
-          const pid = orderItem.productId;
-          const qty = orderItem.quantity || 0;
-          if (!pid || !qty) continue;
-
-          const catalogProd = state.items.find((p) => p.id === pid);
-          if (catalogProd) catalogProd.stock = Math.max(0, catalogProd.stock - qty);
-
-          const sellerProd = state.sellerItems.find((p) => p.id === pid);
-          if (sellerProd) sellerProd.stock = Math.max(0, sellerProd.stock - qty);
-
-          if (state.selected && state.selected.id === pid) {
-            state.selected.stock = Math.max(0, state.selected.stock - qty);
-          }
-        }
       })
       // Al cerrar sesión se limpian los productos privados del vendedor
       .addCase(logout, (state) => {

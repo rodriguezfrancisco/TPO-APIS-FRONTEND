@@ -348,6 +348,61 @@
     font-weight: 700;
 }
 
+/* Bloque dinámico de datos de pago (simulación) */
+.cart-payment-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    padding: 1em;
+    border: 0.12em dashed rgba(255, 255, 255, 0.75);
+}
+
+.cart-form-input {
+    padding: 0.75em;
+    background-color: black;
+    color: white;
+    border: 0.15em solid white;
+    font-weight: 700;
+    min-width: 0;
+}
+
+.cart-form-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.cart-form-input:focus-visible,
+.cart-form-select:focus-visible {
+    outline: 0.15em solid white;
+    outline-offset: 0.15em;
+}
+
+.cart-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8em;
+}
+
+.cart-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+    min-width: 0;
+}
+
+.cart-payment-info {
+    padding: 0.7em;
+    border: 0.12em solid white;
+    font-size: 0.85em;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.cart-payment-hint {
+    font-size: 0.8em;
+    opacity: 0.8;
+    line-height: 1.4;
+}
+
 @media (max-width: 40em) {
     .cart-modal {
         padding: 1.4em;

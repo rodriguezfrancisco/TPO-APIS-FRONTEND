@@ -6,7 +6,9 @@ import Login from './views/Login';
 import Product from './views/Product';
 import Register from './views/Register';
 import Profile from './views/Profile';
+import Orders from './views/Orders';
 import Sell from './views/Sell';
+import SellerPublications from './views/SellerPublications';
 import Admin from './views/Admin';
 import NotFound from './views/NotFound';
 import HowToBuy from './views/HowToBuy';
@@ -24,7 +26,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/profile/orders" element={<Orders />} />
         <Route path="/sell" element={<Sell />} />
+        <Route path="/sell/publications" element={<SellerPublications />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/how-to-buy" element={<HowToBuy />} />
         <Route path="/contact" element={<Contact />} />

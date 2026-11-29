@@ -1,0 +1,132 @@
+/* Barra de filtros */
+.orders-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-bottom: 1.4em;
+    align-items: stretch;
+}
+
+.orders-field {
+    padding: 0.75em 1em;
+    border: 0.15em solid white;
+    background-color: black;
+    color: white;
+    font-weight: 700;
+    flex: 1 1 11em;
+    min-width: 0;
+}
+
+.orders-field::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.orders-search-input {
+    flex: 2.5 1 16em;
+}
+
+.orders-clear-btn {
+    padding: 0.75em 1.2em;
+    border: 0.15em solid white;
+    background-color: black;
+    color: white;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.orders-clear-btn:hover {
+    background-color: white;
+    color: black;
+}
+
+.orders-count {
+    margin-bottom: 0.9em;
+    font-size: 0.85em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+}
+
+/* Grilla de tarjetas de compra */
+.orders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4em;
+}
+
+.orders-card {
+    border: 0.2em solid white;
+    box-shadow: 0.35em 0.35em 0 white;
+    padding: 1.4em;
+    background-color: black;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+}
+
+.orders-empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2em;
+}
+
+.orders-empty-box .profile-status-box {
+    width: 100%;
+}
+
+.orders-cta-btn {
+    padding: 0.8em 1.6em;
+    border: 0.15em solid white;
+    background-color: white;
+    color: black;
+    font-weight: 900;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.orders-cta-btn:hover {
+    background-color: black;
+    color: white;
+}
+
+/* Paginación */
+.orders-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5em;
+    margin-top: 2em;
+}
+
+.orders-page-info {
+    font-weight: 900;
+}
+
+.orders-page-btn {
+    padding: 0.6em 1.2em;
+    border: 0.15em solid white;
+    background-color: white;
+    color: black;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.orders-page-btn:hover:not(:disabled) {
+    background-color: black;
+    color: white;
+}
+
+.orders-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 50em) {
+    .orders-grid {
+        grid-template-columns: 1fr;
+    }
+}

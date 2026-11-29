@@ -1,0 +1,114 @@
+/* Pestañas Activas / Desactivadas */
+.pubs-tabs {
+    display: flex;
+    gap: 0.8em;
+    flex-wrap: wrap;
+    margin-bottom: 1.2em;
+}
+
+.pubs-tab {
+    padding: 0.7em 1.3em;
+    border: 0.15em solid white;
+    background-color: black;
+    color: white;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pubs-tab.active,
+.pubs-tab:hover {
+    background-color: white;
+    color: black;
+}
+
+/* Barra de filtros */
+.pubs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    margin-bottom: 1.2em;
+    align-items: stretch;
+}
+
+.pubs-filters .seller-field {
+    margin-bottom: 0;
+    flex: 1 1 11em;
+    min-width: 0;
+}
+
+.pubs-filters .pubs-search-input {
+    flex: 2.5 1 16em;
+}
+
+.pubs-clear-btn {
+    padding: 0.75em 1.2em;
+    border: 0.15em solid white;
+    background-color: black;
+    color: white;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.pubs-clear-btn:hover {
+    background-color: white;
+    color: black;
+}
+
+.pubs-count {
+    margin-bottom: 0.9em;
+    font-size: 0.85em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.75;
+}
+
+/* Grilla de 2 columnas para editar cómodo sin listas eternas */
+.pubs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4em;
+    align-items: start;
+}
+
+/* Paginación */
+.pubs-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5em;
+    margin-top: 2em;
+}
+
+.pubs-page-info {
+    font-weight: 900;
+}
+
+.pubs-page-btn {
+    padding: 0.6em 1.2em;
+    border: 0.15em solid white;
+    background-color: white;
+    color: black;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pubs-page-btn:hover:not(:disabled) {
+    background-color: black;
+    color: white;
+}
+
+.pubs-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 55em) {
+    .pubs-grid {
+        grid-template-columns: 1fr;
+    }
+}

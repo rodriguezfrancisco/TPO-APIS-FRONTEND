@@ -282,3 +282,43 @@
     outline: 0.15em solid white;
     outline-offset: 0.2em;
 }
+
+.seller-container-narrow {
+    max-width: 48em;
+}
+
+.seller-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1em;
+    margin-bottom: 1.2em;
+}
+
+.seller-top-bar .seller-title {
+    margin-bottom: 0;
+}
+
+.seller-nav-btn {
+    padding: 0.7em 1.2em;
+    border: 0.15em solid white;
+    background-color: black;
+    color: white;
+    font-weight: 900;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.seller-nav-btn:hover {
+    background-color: white;
+    color: black;
+}
+
+.seller-success-link {
+    display: inline-block;
+    margin-top: 0.5em;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}

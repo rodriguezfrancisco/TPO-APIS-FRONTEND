@@ -1,0 +1,403 @@
+/* =========================================================
+   PANTALLA DE PROTECCIÓN (demasiadas solicitudes) — estilos
+   "GAME OVER": el comprador quedó K.O. frente a SERVIDÓN.
+   Misma estética que el resto: blanco y negro de alto contraste,
+   bordes rectos, tipografía pesada y recursos de manga
+   (screentone, líneas de acción y ゴゴゴ).
+   Todas las medidas en em: se escala cambiando un solo font-size.
+   ========================================================= */
+
+/* Fondo de toda la pantalla */
+.protection-wrapper {
+    position: fixed;
+    inset: 0;
+    z-index: 200; /* por encima de la navbar (50) y de los modales (100) */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2em;
+    background-color: black;
+    color: white;
+    font-size: 1rem;
+    overflow-y: auto;
+}
+
+/* Screentone (puntos de manga), igual que en el banner del inicio */
+.protection-wrapper.halftone-bg {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.18) 15%, transparent 16%);
+    background-size: 0.4em 0.4em;
+}
+
+/* Viñeta principal con los dos paneles */
+.protection-container {
+    display: flex;
+    width: 100%;
+    max-width: 64em;
+    border: 0.25em solid white;
+    background-color: black;
+    box-shadow: 0.6em 0.6em 0 white; /* sombra dura estilo cómic */
+    animation: protection-shake 0.4s ease-out; /* "golpe" al aparecer */
+}
+
+
+/* ---------- Panel izquierdo ---------- */
+
+.protection-left {
+    flex: 1;
+    padding: 2.5em 3em;
+    border-right: 0.25em solid white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.3em;
+}
+
+/* Etiqueta blanca inclinada, como el "404" */
+.protection-tag {
+    align-self: flex-start;
+    padding: 0.2em 0.7em;
+    background-color: white;
+    color: black;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transform: skewX(-6deg);
+}
+
+/* Título grande: una parte sólida y otra hueca */
+.protection-title {
+    display: flex;
+    flex-direction: column;
+    font-size: 3.6em;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.protection-title .text-solid {
+    color: white;
+}
+
+.protection-title .text-outline {
+    color: black;
+    -webkit-text-stroke: 0.04em white;
+    font-style: italic;
+    letter-spacing: -0.03em;
+    margin-left: 0.5em;
+}
+
+/* Cuadro de texto con borde */
+.protection-text-box {
+    border: 0.2em solid white;
+    padding: 1.1em;
+    max-width: 26em;
+    font-weight: bold;
+    font-size: 1em;
+    line-height: 1.45;
+}
+
+/* Nombre del boss resaltado como etiqueta */
+.boss-name {
+    padding: 0 0.3em;
+    background-color: white;
+    color: black;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+}
+
+/* Barra de vida */
+.protection-life {
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+}
+
+.protection-life-label {
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.protection-bar {
+    flex: 1;
+    height: 1.4em;
+    border: 0.2em solid white;
+    background-color: black;
+}
+
+/* Relleno dividido en "corazones" de vida, como en los juegos */
+.protection-bar-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+        90deg,
+        white 0 1.6em,
+        black 1.6em 1.85em
+    );
+    transition: width 1s linear;
+}
+
+/* "CONTINUE? 12" estilo arcade */
+.protection-continue {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+}
+
+.protection-continue-label {
+    font-size: 1.6em;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    animation: protection-blink 1s steps(1) infinite;
+}
+
+/* Número en caja blanca inclinada; "late" cada vez que cambia */
+.protection-number {
+    min-width: 1.6em;
+    padding: 0 0.25em;
+    background-color: white;
+    color: black;
+    font-size: 2.6em;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.1;
+    text-align: center;
+    transform: skewX(-6deg);
+    animation: protection-pop 0.35s ease-out;
+}
+
+
+/* ---------- Panel derecho: la escena ---------- */
+
+.protection-right {
+    flex: 1.1;
+    position: relative;
+    min-height: 28em;
+    overflow: hidden;
+    background-color: white;
+}
+
+/* Líneas de acción radiales, igual que en el banner */
+.protection-right.action-lines-bg {
+    background: repeating-conic-gradient(
+        from 0deg at 65% 35%,
+        black 0deg 3deg,
+        white 3deg 8deg,
+        black 8deg 11deg,
+        white 11deg 15deg
+    );
+}
+
+/* Círculo blanco detrás de los personajes para que se lean */
+.protection-right::before {
+    content: '';
+    position: absolute;
+    inset: 12% 2% -20% 2%;
+    background: radial-gradient(ellipse at 50% 60%, white 52%, transparent 70%);
+}
+
+.boss-scene {
+    position: absolute;
+    inset: 4.5em 1em 0.5em 1em;
+    width: calc(100% - 2em);
+    height: calc(100% - 5em);
+    overflow: visible;
+}
+
+/* Globo de diálogo del boss */
+.boss-bubble {
+    position: absolute;
+    top: 1.2em;
+    left: 1.2em;
+    z-index: 10;
+    max-width: 12em;
+    padding: 0.7em 1.1em;
+    background-color: black;
+    color: white;
+    border: 0.2em solid white;
+    outline: 0.2em solid black;
+    border-radius: 50%;
+    font-weight: 900;
+    font-size: 1.05em;
+    text-align: center;
+    text-transform: uppercase;
+    line-height: 1.15;
+}
+
+.boss-bubble-tail {
+    position: absolute;
+    bottom: -1.1em;
+    right: 1.5em;
+    width: 0;
+    height: 0;
+    border-left: 0.5em solid transparent;
+    border-right: 0.5em solid transparent;
+    border-top: 1.4em solid black;
+    transform: rotate(-40deg);
+}
+
+/* Símbolos ゴゴゴ en recuadro, vibrando */
+.protection-symbols {
+    position: absolute;
+    top: 1em;
+    right: 1em;
+    z-index: 10;
+    display: flex;
+    gap: 0.08em;
+    font-size: 1.8em;
+    font-weight: 900;
+    color: black;
+    padding: 0.05em 0.25em;
+    background-color: white;
+    border: 0.08em solid black;
+    box-shadow: 0.12em 0.12em 0 black;
+    transform: rotate(4deg);
+}
+
+.protection-symbols span {
+    display: inline-block;
+    animation: protection-rumble 0.25s infinite ease-in-out;
+}
+.protection-symbols span:nth-child(2) { animation-delay: 0.08s; }
+.protection-symbols span:nth-child(3) { animation-delay: 0.16s; }
+
+
+/* ---------- Animaciones de los personajes ---------- */
+
+/* Para que los transform de SVG giren sobre su propio centro */
+.boss-body,
+.boss-fist-left,
+.boss-fist-right,
+.hero-arm,
+.hero-stars,
+.ko-burst {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* El boss "respira" amenazante */
+.boss-body {
+    transform-origin: center bottom;
+    animation: boss-breathe 1.6s ease-in-out infinite;
+}
+
+/* Puños sacudiéndose */
+.boss-fist-left  { animation: boss-fist 0.5s ease-in-out infinite; }
+.boss-fist-right { animation: boss-fist 0.5s ease-in-out infinite 0.25s; }
+
+/* Luces del rack titilando */
+.boss-led { animation: protection-blink 0.6s steps(1) infinite; }
+.boss-body g:nth-of-type(4) .boss-led { animation-delay: 0.2s; }
+.boss-body g:nth-of-type(5) .boss-led { animation-delay: 0.4s; }
+
+/* Estrellitas de mareo girando */
+.hero-stars { animation: hero-dizzy 1.4s linear infinite; }
+
+/* Brazo del comprador temblando, como pidiendo piedad */
+.hero-arm {
+    transform-origin: left bottom;
+    animation: hero-twitch 1.8s ease-in-out infinite;
+}
+
+/* El "K.O." late */
+.ko-burst { animation: ko-pulse 0.9s ease-in-out infinite; }
+
+.ko-text {
+    fill: white;
+    font-size: 26px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.02em;
+}
+
+
+/* ---------- Keyframes ---------- */
+
+@keyframes protection-rumble {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    25%  { transform: translate(-0.04em, 0.05em) rotate(-3deg); }
+    50%  { transform: translate(0.05em, -0.03em) rotate(2deg); }
+    75%  { transform: translate(-0.03em, -0.05em) rotate(-1deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes protection-shake {
+    0%   { transform: translate(0, 0); }
+    20%  { transform: translate(-0.6em, 0.3em); }
+    40%  { transform: translate(0.5em, -0.3em); }
+    60%  { transform: translate(-0.3em, 0.2em); }
+    80%  { transform: translate(0.2em, -0.1em); }
+    100% { transform: translate(0, 0); }
+}
+
+@keyframes protection-pop {
+    0%   { transform: skewX(-6deg) scale(1.3); }
+    100% { transform: skewX(-6deg) scale(1); }
+}
+
+@keyframes protection-blink {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.15; }
+}
+
+@keyframes boss-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50%      { transform: scale(1.02, 0.97); }
+}
+
+@keyframes boss-fist {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-6px) rotate(-6deg); }
+}
+
+@keyframes hero-dizzy {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes hero-twitch {
+    0%, 70%, 100% { transform: rotate(0deg); }
+    78%           { transform: rotate(-12deg); }
+    86%           { transform: rotate(6deg); }
+}
+
+@keyframes ko-pulse {
+    0%, 100% { transform: scale(1) rotate(-8deg); }
+    50%      { transform: scale(1.12) rotate(-4deg); }
+}
+
+/* Quien tenga activada la reducción de movimiento no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+    .protection-container,
+    .protection-number,
+    .protection-continue-label,
+    .protection-symbols span,
+    .boss-body, .boss-fist-left, .boss-fist-right, .boss-led,
+    .hero-arm, .hero-stars, .ko-burst { animation: none; }
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1024px) {
+    .protection-wrapper { font-size: 0.8rem; }
+}
+
+@media (max-width: 768px) {
+    .protection-wrapper {
+        align-items: flex-start;
+        padding: 1.5em;
+    }
+    /* En celulares los paneles se apilan: primero la escena, después el texto */
+    .protection-container { flex-direction: column-reverse; }
+    .protection-left {
+        border-right: none;
+        border-top: 0.25em solid white;
+        padding: 2em;
+    }
+    .protection-title { font-size: 2.8em; }
+    .protection-right { min-height: 22em; }
+}

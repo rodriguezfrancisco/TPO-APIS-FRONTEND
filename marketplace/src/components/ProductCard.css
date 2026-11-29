@@ -55,21 +55,17 @@
     background-position: 0 0, 0.2em 0.2em;
 }
 
-/* La imagen entra completa sin deformarse ni recortarse.
-   En la galería se muestra en blanco y negro (como un manga) */
+/* La imagen entra completa sin deformarse ni recortarse */
 .card-image {
     width: 100%;
     height: 100%;
     object-fit: contain;       /* respeta la proporción original; deja ver la trama a los costados */
-    filter: grayscale(100%);   /* blanco y negro */
-    transition: filter 0.3s ease, transform 0.3s ease;  /* el color aparece de a poco */
+    transition: transform 0.3s ease;
 }
 
-/* Al pasar el mouse por la tarjeta (o al recorrerla con el teclado)
-   la figura recupera el color y se agranda apenas */
+/* Al pasar el mouse por la tarjeta la figura se agranda apenas */
 .product-card:hover .card-image,
 .product-card:focus-within .card-image {
-    filter: grayscale(0%);
     transform: scale(1.04);
 }
 

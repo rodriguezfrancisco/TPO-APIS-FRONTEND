@@ -120,6 +120,31 @@ const SellerPublications = () => {
         setLocalError(null);
         setFeedback(null);
 
+        if (!updatedFields.name) {
+            setLocalError('El nombre de la figura no puede estar vacío.');
+            return;
+        }
+        if (!updatedFields.description) {
+            setLocalError('La descripción no puede estar vacía.');
+            return;
+        }
+        if (!Number.isFinite(updatedFields.price) || updatedFields.price <= 0) {
+            setLocalError('El precio debe ser mayor a 0.');
+            return;
+        }
+        if (!Number.isFinite(updatedFields.stock) || updatedFields.stock < 0) {
+            setLocalError('El stock no puede ser negativo.');
+            return;
+        }
+        if (
+            !Number.isFinite(updatedFields.discount_percentage) ||
+            updatedFields.discount_percentage < 0 ||
+            updatedFields.discount_percentage > 99
+        ) {
+            setLocalError('El descuento debe estar entre 0% y 99%.');
+            return;
+        }
+
         const sameName = myProducts.find(
             (p) => p.id !== productId && p.name.toLowerCase() === updatedFields.name.toLowerCase()
         );
@@ -343,24 +368,22 @@ const SellerProductRow = ({ product, onUpdate, onDelete }) => {
     const hasImage = product.imageIds && product.imageIds.length > 0;
     const isInactive = product.state === false;
 
+    const buildPayload = () => ({
+        name: name.trim(),
+        description: description.trim(),
+        price: price === '' ? NaN : Number(price),
+        stock: stock === '' ? NaN : Number(stock),
+        discount_percentage: discount === '' ? 0 : Number(discount)
+    });
+
     const handleSave = (e) => {
         e.preventDefault();
-        onUpdate(product.id, {
-            name: name.trim() || product.name,
-            description: description.trim() || product.description,
-            price: Number(price),
-            stock: Number(stock),
-            discount_percentage: Number(discount)
-        });
+        onUpdate(product.id, buildPayload());
     };
 
     const handleRepublish = () => {
         onUpdate(product.id, {
-            name: name.trim() || product.name,
-            description: description.trim() || product.description,
-            price: Number(price),
-            stock: Number(stock),
-            discount_percentage: Number(discount),
+            ...buildPayload(),
             state: true
         });
     };
@@ -427,6 +450,8 @@ const SellerProductRow = ({ product, onUpdate, onDelete }) => {
                     <label className="seller-label-sm">Precio ($)</label>
                     <input
                         type="number"
+                        min="1"
+                        required
                         className="seller-field-sm"
                         value={price}
                         onChange={(e) => setPrice(e.target.value)}
@@ -437,6 +462,7 @@ const SellerProductRow = ({ product, onUpdate, onDelete }) => {
                     <input
                         type="number"
                         min="0"
+                        required
                         className="seller-field-sm"
                         value={stock}
                         onChange={(e) => setStock(e.target.value)}

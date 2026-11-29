@@ -71,7 +71,13 @@ const userSlice = createSlice({
      })
      .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        const msg = action.error.message || '';
+        state.error =
+          msg.includes('status code 400') ||
+          msg.includes('status code 401') ||
+          msg.includes('status code 403')
+            ? 'Email, usuario o contraseña incorrectos.'
+            : 'No pudimos iniciar sesión. Revisá que el servidor esté activo.';
      })
      .addCase(registerUser.pending, (state) => {
         state.loading = true;
@@ -83,7 +89,14 @@ const userSlice = createSlice({
      })
      .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        const msg = action.error.message || '';
+        state.error =
+          msg.includes('status code 400') ||
+          msg.includes('status code 403') ||
+          msg.includes('status code 409') ||
+          msg.includes('status code 500')
+            ? 'No pudimos crear la cuenta. El usuario o el email ya están en uso.'
+            : 'No pudimos crear la cuenta. Revisá que el servidor esté activo.';
      })
      .addCase(fetchUsers.pending, (state) => {
         state.loading = true;
@@ -96,7 +109,11 @@ const userSlice = createSlice({
      })
      .addCase(fetchUsers.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        const msg = action.error.message || '';
+        state.error =
+          msg.includes('status code 401') || msg.includes('status code 403')
+            ? 'Tu sesión expiró o no tenés permisos. Volvé a iniciar sesión.'
+            : 'No pudimos cargar los usuarios. Revisá que el servidor esté activo.';
      })
      .addCase(updateUser.pending, (state) => {
         state.loading = true;
@@ -115,7 +132,15 @@ const userSlice = createSlice({
      })
      .addCase(updateUser.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        const msg = action.error.message || '';
+        state.error =
+          msg.includes('status code 401') || msg.includes('status code 403')
+            ? 'Tu sesión expiró o no tenés permisos para esta acción.'
+            : msg.includes('status code 400') ||
+              msg.includes('status code 409') ||
+              msg.includes('status code 500')
+              ? 'No pudimos guardar los cambios. Revisá la contraseña actual o si el usuario/email ya está en uso.'
+              : 'No pudimos guardar los cambios. Revisá que el servidor esté activo.';
      })
   }
 

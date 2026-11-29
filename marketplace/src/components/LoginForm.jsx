@@ -11,6 +11,7 @@ const LoginForm = () => {
     // Solo manejamos localmente lo que el usuario tipea
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [submitted, setSubmitted] = useState(false);
     
     // Traemos los estados globales desde Redux
     const { loading, error, token } = useSelector((state) => state.user);
@@ -25,6 +26,7 @@ const LoginForm = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        setSubmitted(true);
         // Despachamos la acción asíncrona enviando las credenciales
         dispatch(loginUser({ email: email.trim(), password }));
     };
@@ -60,8 +62,7 @@ const LoginForm = () => {
                     />
 
                     {/* 3. Mensaje de error. Ahora viene directo de Redux */}
-                    {error && <p className="login-error" role="alert">{error}</p>}
-
+                    {submitted && error && <p className="login-error" role="alert">{error}</p>}
                     {/* 4. Botón de envío */}
                     <button type="submit" className="login-btn" disabled={loading}>
                         {loading ? 'Ingresando...' : 'Ingresar'}

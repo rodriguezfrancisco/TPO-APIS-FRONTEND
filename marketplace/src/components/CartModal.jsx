@@ -357,7 +357,7 @@ const CartModal = ({ isOpen, onClose }) => {
 
                 {/* --- PASO 2: TUS DATOS (Método de pago, simulación y envío) --- */}
                 {step === 2 && (
-                    <form className="cart-checkout-form" onSubmit={handleCheckout}>
+                    <form className="cart-checkout-form" onSubmit={handleCheckout} autoComplete="off">
                         <label className="cart-form-label" htmlFor="payment-method">
                             Medio de pago
                         </label>
@@ -375,28 +375,30 @@ const CartModal = ({ isOpen, onClose }) => {
                         {/* Formulario dinámico según medio de pago (simulación visual) */}
                         {paymentMethod === 'Tarjeta de crédito / débito' && (
                             <div className="cart-payment-box">
-                                <label className="cart-form-label" htmlFor="card-holder">
+                                <label className="cart-form-label" htmlFor="sim-titular">
                                     Titular de la tarjeta
                                 </label>
                                 <input
-                                    id="card-holder"
+                                    id="sim-titular"
                                     type="text"
                                     className="cart-form-input"
                                     placeholder="Como figura en la tarjeta"
+                                    autoComplete="off"
                                     value={cardHolder}
                                     onChange={(e) => setCardHolder(e.target.value)}
                                     required
                                 />
 
-                                <label className="cart-form-label" htmlFor="card-number">
+                                <label className="cart-form-label" htmlFor="sim-numero">
                                     Número de tarjeta
                                 </label>
                                 <input
-                                    id="card-number"
+                                    id="sim-numero"
                                     type="text"
                                     inputMode="numeric"
                                     className="cart-form-input"
                                     placeholder="0000 0000 0000 0000"
+                                    autoComplete="off"
                                     value={cardNumber}
                                     onChange={handleCardNumberChange}
                                     required
@@ -404,30 +406,32 @@ const CartModal = ({ isOpen, onClose }) => {
 
                                 <div className="cart-form-row">
                                     <div className="cart-form-group">
-                                        <label className="cart-form-label" htmlFor="card-expiry">
+                                        <label className="cart-form-label" htmlFor="sim-vto">
                                             Vencimiento
                                         </label>
                                         <input
-                                            id="card-expiry"
+                                            id="sim-vto"
                                             type="text"
                                             inputMode="numeric"
                                             className="cart-form-input"
                                             placeholder="MM/AA"
+                                            autoComplete="off"
                                             value={cardExpiry}
                                             onChange={handleCardExpiryChange}
                                             required
                                         />
                                     </div>
                                     <div className="cart-form-group">
-                                        <label className="cart-form-label" htmlFor="card-cvv">
+                                        <label className="cart-form-label" htmlFor="sim-cod">
                                             CVV
                                         </label>
                                         <input
-                                            id="card-cvv"
-                                            type="password"
+                                            id="sim-cod"
+                                            type="text"
                                             inputMode="numeric"
-                                            className="cart-form-input"
+                                            className="cart-form-input cart-cvv-input"
                                             placeholder="123"
+                                            autoComplete="off"
                                             value={cardCvv}
                                             onChange={handleCardCvvChange}
                                             required

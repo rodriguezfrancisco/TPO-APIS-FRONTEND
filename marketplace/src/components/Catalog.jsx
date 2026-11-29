@@ -38,6 +38,7 @@ const Catalog = () => {
     const [filterError, setFilterError] = useState(null);
     const [sort, setSort] = useState('default');
     const [cartActionAttempted, setCartActionAttempted] = useState(false);
+    const [localCartError, setLocalCartError] = useState(null);
 
     // Sincroniza los inputs si los filtros cambian desde la Navbar
     useEffect(() => {
@@ -114,6 +115,16 @@ const Catalog = () => {
             navigate('/login');
             return;
         }
+
+        const foundInCart = cartItems.find((item) => item.productId === product.id);
+        const cartQuantity = foundInCart ? foundInCart.quantity : 0;
+
+        if (cartQuantity >= product.stock) {
+            setLocalCartError(`No hay más stock disponible de "${product.name}" (ya tenés ${cartQuantity} en tu carrito).`);
+            return;
+        }
+
+        setLocalCartError(null);
         setCartActionAttempted(true);
         dispatch(addToCart({
             token,
@@ -121,7 +132,6 @@ const Catalog = () => {
             quantity: 1
         }));
     };
-
     return (
         <section className="catalog-wrapper">
             <div className="catalog-container">
@@ -204,8 +214,8 @@ const Catalog = () => {
                     </p>
                 )}
 
-                {cartActionAttempted && cartError && (
-                    <p className="catalog-message" role="alert">{cartError}</p>
+                {(localCartError || (cartActionAttempted && cartError)) && (
+                    <p className="catalog-message" role="alert">{localCartError || cartError}</p>
                 )}
 
                 {/* 4. Grilla de productos */}

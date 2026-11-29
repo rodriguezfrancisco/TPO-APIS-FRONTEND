@@ -31,6 +31,7 @@ const ProductDetail = () => {
     const [selectedImage, setSelectedImage] = useState(0);
     const [quantity, setQuantity] = useState(1);
     const [cartActionAttempted, setCartActionAttempted] = useState(false);
+    const [localCartError, setLocalCartError] = useState(null);
 
     // Etapa de montaje: cargamos el detalle de la figura
     // (también después de una compra, para mostrar el stock actualizado)
@@ -38,6 +39,7 @@ const ProductDetail = () => {
         setSelectedImage(0);
         setQuantity(1);
         setCartActionAttempted(false);
+        setLocalCartError(null);
         dispatch(fetchProductById(id));
     }, [id, orders.length, dispatch]);
 
@@ -69,6 +71,22 @@ const ProductDetail = () => {
             navigate('/login');
             return;
         }
+
+        const remainingStock = Math.max(0, prod.stock - cartQuantity);
+
+        if (remainingStock === 0) {
+            setLocalCartError('Ya tenés todo el stock disponible de esta figura en tu carrito.');
+            return;
+        }
+
+        if (quantity > remainingStock) {
+            setLocalCartError(
+                `Solo podés agregar ${remainingStock} ${remainingStock === 1 ? 'unidad más' : 'unidades más'} (ya tenés ${cartQuantity} en tu carrito).`
+            );
+            return;
+        }
+
+        setLocalCartError(null);
         setCartActionAttempted(true);
         const result = await dispatch(addToCart({
             token,
@@ -80,6 +98,8 @@ const ProductDetail = () => {
             setQuantity(1);
         }
     };
+
+    const displayedCartError = localCartError || (cartActionAttempted ? cartError : null);
 
     return (
         <section className="detail-wrapper">
@@ -149,8 +169,8 @@ const ProductDetail = () => {
                             {product.description && <p className="detail-description">{product.description}</p>}
                             {product.sellerUsername && <p className="detail-seller">Vendido por {product.sellerUsername}</p>}
 
-                            {cartActionAttempted && cartError && (
-                                <p className="detail-message" role="alert">{cartError}</p>
+                            {displayedCartError && (
+                                <p className="detail-message" role="alert">{displayedCartError}</p>
                             )}
 
                             {/* Selector (- cantidad +) y botón Agregar */}

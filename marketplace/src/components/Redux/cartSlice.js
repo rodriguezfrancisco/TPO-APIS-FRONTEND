@@ -74,7 +74,11 @@ const cartSlice = createSlice({
       })
       .addCase(addToCart.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        const msg = action.error.message || '';
+        state.error =
+          msg.includes('status code 400') || msg.includes('status code 500')
+            ? 'No hay más stock disponible de esta figura.'
+            : 'No pudimos agregar la figura al carrito. Revisá que el servidor esté activo.';
       })
       .addCase(removeOneFromCart.pending, (state) => {
         state.loading = true;

@@ -42,6 +42,7 @@ const SellerPublications = () => {
     const [actionAttempted, setActionAttempted] = useState(false);
 
     const role = currentUser ? currentUser.role : null;
+    const isAdmin = role === 'ADMIN';
 
     useEffect(() => {
         if (!token) {
@@ -149,9 +150,13 @@ const SellerPublications = () => {
             (p) => p.id !== productId && p.name.toLowerCase() === updatedFields.name.toLowerCase()
         );
         if (sameName) {
-            setLocalError(`Ya tenés otra figura llamada "${sameName.name}". Elegí un nombre distinto.`);
-            return;
-        }
+                setLocalError(
+                    isAdmin
+                        ? `Ya existe otra figura llamada "${sameName.name}". Elegí un nombre distinto.`
+                        : `Ya tenés otra figura llamada "${sameName.name}". Elegí un nombre distinto.`
+                );
+                return;
+            }
 
         setActionAttempted(true);
         const result = await dispatch(updateProduct({
@@ -213,7 +218,10 @@ const SellerPublications = () => {
             <div className="seller-container">
                 {/* 1. Cabecera y botón para publicar */}
                 <div className="seller-top-bar">
-                    <h2 className="seller-title">Mis Publicaciones</h2>
+                    {/* 1. Título principal */}
+                    <h2 className="seller-title">
+                        {isAdmin ? 'Administrar Publicaciones' : 'Mis Publicaciones'}
+                    </h2>
                     <Link to="/sell" className="seller-nav-btn">
                         ← Publicar nueva figura
                     </Link>
@@ -255,7 +263,7 @@ const SellerPublications = () => {
                         type="search"
                         className="seller-field pubs-search-input"
                         placeholder="Buscar por nombre o descripción..."
-                        aria-label="Buscar en mis publicaciones"
+                        aria-label={isAdmin ? 'Buscar en publicaciones' : 'Buscar en mis publicaciones'}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -307,8 +315,8 @@ const SellerPublications = () => {
                         {hasFilters
                             ? 'No hay publicaciones que coincidan con tu búsqueda.'
                             : activeTab === 'active'
-                                ? 'No tenés figuras activas en este momento.'
-                                : 'Todavía no desactivaste ninguna figura.'}
+                                ? (isAdmin ? 'No hay figuras activas en este momento.' : 'No tenés figuras activas en este momento.')
+                                : (isAdmin ? 'No hay figuras desactivadas en este momento.' : 'Todavía no desactivaste ninguna figura.')}
                     </p>
                 ) : (
                     <>
@@ -322,6 +330,7 @@ const SellerPublications = () => {
                                 <SellerProductRow
                                     key={prod.id}
                                     product={prod}
+                                    showSeller={isAdmin}
                                     onUpdate={handleUpdateProduct}
                                     onDelete={handleDisableProduct}
                                 />
@@ -358,7 +367,7 @@ const SellerPublications = () => {
     );
 };
 
-const SellerProductRow = ({ product, onUpdate, onDelete }) => {
+const SellerProductRow = ({ product, showSeller, onUpdate, onDelete }) => {
     const [name, setName] = useState(product.name);
     const [description, setDescription] = useState(product.description || '');
     const [price, setPrice] = useState(product.price);
@@ -401,7 +410,9 @@ const SellerProductRow = ({ product, onUpdate, onDelete }) => {
                 <div className="seller-item-title-box">
                     <h4 className="seller-item-name">{product.name}</h4>
                     <span className="seller-item-cat">
-                        {product.categoryName} {isInactive && '• DESACTIVADA'}
+                        {product.categoryName}
+                        {showSeller && product.sellerUsername && ` • @${product.sellerUsername}`}
+                        {isInactive && ' • DESACTIVADA'}
                     </span>
                 </div>
 

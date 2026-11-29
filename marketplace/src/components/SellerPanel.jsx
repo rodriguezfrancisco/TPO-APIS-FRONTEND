@@ -154,14 +154,15 @@ const SellerPanel = () => {
             </section>
         );
     }
-
+    const isAdmin = currentUser.role === 'ADMIN';
     return (
         <section className="seller-wrapper">
             <div className="seller-container seller-container-narrow">
                 <div className="seller-top-bar">
                     <h2 className="seller-title">Panel de Vendedor</h2>
+                    {/* Botón superior */}
                     <Link to="/sell/publications" className="seller-nav-btn">
-                        Ver mis publicaciones →
+                        {isAdmin ? 'Administrar publicaciones →' : 'Ver mis publicaciones →'}
                     </Link>
                 </div>
 
@@ -169,8 +170,9 @@ const SellerPanel = () => {
                 {feedback && (
                     <div className="seller-success-box" role="status">
                         <p>{feedback}</p>
+                        {/* Link dentro del mensaje de éxito al publicar */}
                         <Link to="/sell/publications" className="seller-success-link">
-                            Ir a administrar mis publicaciones →
+                            {isAdmin ? 'Ir a administrar publicaciones →' : 'Ir a administrar mis publicaciones →'}
                         </Link>
                     </div>
                 )}

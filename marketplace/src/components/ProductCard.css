@@ -55,11 +55,30 @@
     background-position: 0 0, 0.2em 0.2em;
 }
 
-/* La imagen entra completa sin deformarse ni recortarse */
+/* La imagen entra completa sin deformarse ni recortarse.
+   En la galería se muestra en blanco y negro (como un manga) */
 .card-image {
     width: 100%;
     height: 100%;
     object-fit: contain;       /* respeta la proporción original; deja ver la trama a los costados */
+    filter: grayscale(100%);   /* blanco y negro */
+    transition: filter 0.3s ease, transform 0.3s ease;  /* el color aparece de a poco */
+}
+
+/* Al pasar el mouse por la tarjeta (o al recorrerla con el teclado)
+   la figura recupera el color y se agranda apenas */
+.product-card:hover .card-image,
+.product-card:focus-within .card-image {
+    filter: grayscale(0%);
+    transform: scale(1.04);
+}
+
+/* En celulares y tablets no existe el "pasar el mouse":
+   ahí las imágenes se muestran directamente a color */
+@media (hover: none) {
+    .card-image {
+        filter: grayscale(0%);
+    }
 }
 
 /* Silueta de reemplazo cuando el producto no tiene imagen */

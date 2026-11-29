@@ -6,38 +6,69 @@ import { disableProduct } from './productSlice';
 
 const URL = 'http://localhost:8080';
 
-export const fetchCart = createAsyncThunk('cart/fetchCart', async (token) => {
-  const { data } = await axios.get(`${URL}/carts`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return data;
-});
+const serializeError = (err) => {
+  const backendMessage =
+    typeof err.response?.data === 'string'
+      ? err.response.data.trim()
+      : err.response?.data?.message;
 
-export const addToCart = createAsyncThunk('cart/addToCart', async (cartData) => {
-  const { token, productId, quantity } = cartData;
-  const { data } = await axios.post(
-    `${URL}/cartItems`,
-    { productId, quantity },
-    { headers: { Authorization: `Bearer ${token}` } },
-  );
-  return data;
-});
+  return {
+    message:
+      backendMessage ||
+      (err.message === 'Network Error'
+        ? 'No pudimos conectarnos con el servidor. Revisá que esté activo.'
+        : err.message),
+  };
+};
 
-export const removeOneFromCart = createAsyncThunk('cart/removeOneFromCart', async (cartData) => {
-  const { token, productId } = cartData;
-  await axios.delete(`${URL}/cartItems/product/one/${productId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return productId;
-});
+export const fetchCart = createAsyncThunk(
+  'cart/fetchCart',
+  async (token) => {
+    const { data } = await axios.get(`${URL}/carts`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data;
+  },
+  { serializeError },
+);
 
-export const removeFromCart = createAsyncThunk('cart/removeFromCart', async (cartData) => {
-  const { token, productId } = cartData;
-  await axios.delete(`${URL}/cartItems/product/${productId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  return productId;
-});
+export const addToCart = createAsyncThunk(
+  'cart/addToCart',
+  async (cartData) => {
+    const { token, productId, quantity } = cartData;
+    const { data } = await axios.post(
+      `${URL}/cartItems`,
+      { productId, quantity },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    return data;
+  },
+  { serializeError },
+);
+
+export const removeOneFromCart = createAsyncThunk(
+  'cart/removeOneFromCart',
+  async (cartData) => {
+    const { token, productId } = cartData;
+    await axios.delete(`${URL}/cartItems/product/one/${productId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return productId;
+  },
+  { serializeError },
+);
+
+export const removeFromCart = createAsyncThunk(
+  'cart/removeFromCart',
+  async (cartData) => {
+    const { token, productId } = cartData;
+    await axios.delete(`${URL}/cartItems/product/${productId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return productId;
+  },
+  { serializeError },
+);
 
 const cartSlice = createSlice({
   name: 'cart',
@@ -74,11 +105,7 @@ const cartSlice = createSlice({
       })
       .addCase(addToCart.rejected, (state, action) => {
         state.loading = false;
-        const msg = action.error.message || '';
-        state.error =
-          msg.includes('status code 400') || msg.includes('status code 500')
-            ? 'No hay más stock disponible de esta figura.'
-            : 'No pudimos agregar la figura al carrito. Revisá que el servidor esté activo.';
+        state.error = action.error.message;
       })
       .addCase(removeOneFromCart.pending, (state) => {
         state.loading = true;

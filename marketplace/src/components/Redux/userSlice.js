@@ -1,7 +1,22 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import axios from "axios";
+import axios from 'axios';
 
 const URL = 'http://localhost:8080';
+
+const serializeError = (err) => {
+  const backendMessage =
+    typeof err.response?.data === 'string'
+      ? err.response.data.trim()
+      : err.response?.data?.message;
+
+  return {
+    message:
+      backendMessage ||
+      (err.message === 'Network Error'
+        ? 'No pudimos conectarnos con el servidor. Revisá que esté activo.'
+        : err.message),
+  };
+};
 
 // Saca el username (sub) que viene adentro del token
 const getUsernameFromToken = (token) => {
@@ -15,33 +30,50 @@ const getUsernameFromToken = (token) => {
   }
 };
 
-export const loginUser = createAsyncThunk('user/loginUser', async (credentials) => {
-  const { data } = await axios.post(`${URL}/api/v1/auth/login`, credentials);
-  return data;
-});
+export const loginUser = createAsyncThunk(
+  'user/loginUser',
+  async (credentials) => {
+    const { data } = await axios.post(`${URL}/api/v1/auth/login`, credentials);
+    return data;
+  },
+  { serializeError },
+);
 
-export const registerUser = createAsyncThunk('user/registerUser', async (newUser) => {
-  const { data } = await axios.post(`${URL}/api/v1/auth/register`, newUser);
-  return data;
-});
+export const registerUser = createAsyncThunk(
+  'user/registerUser',
+  async (newUser) => {
+    const { data } = await axios.post(`${URL}/api/v1/auth/register`, newUser);
+    return data;
+  },
+  { serializeError },
+);
 
-export const fetchUsers = createAsyncThunk('user/fetchUsers', async (token) => {
-  const { data } = await axios.get(`${URL}/users`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const sub = getUsernameFromToken(token);
-  const currentUser = data.content.find((u) => u.username === sub || u.email === sub);
-  return { users: data.content, currentUser };
-});
+export const fetchUsers = createAsyncThunk(
+  'user/fetchUsers',
+  async (token) => {
+    const { data } = await axios.get(`${URL}/users`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const sub = getUsernameFromToken(token);
+    const currentUser = data.content.find((u) => u.username === sub || u.email === sub);
+    return { users: data.content, currentUser };
+  },
+  { serializeError },
+);
 
-export const updateUser = createAsyncThunk('user/updateUser', async (userData) => {
-  const { token, id, changes } = userData;
-  const { data } = await axios.patch(
-      `${URL}/users/${id}`, changes,
+export const updateUser = createAsyncThunk(
+  'user/updateUser',
+  async (userData) => {
+    const { token, id, changes } = userData;
+    const { data } = await axios.patch(
+      `${URL}/users/${id}`,
+      changes,
       { headers: { Authorization: `Bearer ${token}` } },
-  );
-  return data;
-});
+    );
+    return data;
+  },
+  { serializeError },
+);
 
 const userSlice = createSlice({
   name: 'user',
@@ -61,65 +93,48 @@ const userSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-     .addCase(loginUser.pending, (state) => {
+      .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
-     })
-     .addCase(loginUser.fulfilled, (state, action) => {
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
         state.token = action.payload.accessToken;
-     })
-     .addCase(loginUser.rejected, (state, action) => {
+      })
+      .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
-        const msg = action.error.message || '';
-        state.error =
-          msg.includes('status code 400') ||
-          msg.includes('status code 401') ||
-          msg.includes('status code 403')
-            ? 'Email, usuario o contraseña incorrectos.'
-            : 'No pudimos iniciar sesión. Revisá que el servidor esté activo.';
-     })
-     .addCase(registerUser.pending, (state) => {
+        state.error = action.error.message;
+      })
+      .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
-     })
-     .addCase(registerUser.fulfilled, (state, action) => {
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
         state.token = action.payload.accessToken;
-     })
-     .addCase(registerUser.rejected, (state, action) => {
+      })
+      .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
-        const msg = action.error.message || '';
-        state.error =
-          msg.includes('status code 400') ||
-          msg.includes('status code 403') ||
-          msg.includes('status code 409') ||
-          msg.includes('status code 500')
-            ? 'No pudimos crear la cuenta. El usuario o el email ya están en uso.'
-            : 'No pudimos crear la cuenta. Revisá que el servidor esté activo.';
-     })
-     .addCase(fetchUsers.pending, (state) => {
+        state.error = action.error.message;
+      })
+      .addCase(fetchUsers.pending, (state) => {
         state.loading = true;
         state.error = null;
-     })
-     .addCase(fetchUsers.fulfilled, (state, action) => {
+      })
+      .addCase(fetchUsers.fulfilled, (state, action) => {
         state.loading = false;
         state.items = action.payload.users;
         state.currentUser = action.payload.currentUser || null;
-     })
-     .addCase(fetchUsers.rejected, (state, action) => {
+      })
+      .addCase(fetchUsers.rejected, (state, action) => {
         state.loading = false;
-        const msg = action.error.message || '';
-        state.error =
-          msg.includes('status code 401') || msg.includes('status code 403')
-            ? 'Tu sesión expiró o no tenés permisos. Volvé a iniciar sesión.'
-            : 'No pudimos cargar los usuarios. Revisá que el servidor esté activo.';
-     })
-     .addCase(updateUser.pending, (state) => {
+        state.error = action.error.message;
+      })
+      .addCase(updateUser.pending, (state) => {
         state.loading = true;
         state.error = null;
-     })
-     .addCase(updateUser.fulfilled, (state, action) => {
+      })
+      .addCase(updateUser.fulfilled, (state, action) => {
         state.loading = false;
         const { user, accessToken } = action.payload;
         const index = state.items.findIndex((u) => u.id === user.id);
@@ -129,21 +144,12 @@ const userSlice = createSlice({
           state.currentUser = user;
           state.token = accessToken;
         }
-     })
-     .addCase(updateUser.rejected, (state, action) => {
+      })
+      .addCase(updateUser.rejected, (state, action) => {
         state.loading = false;
-        const msg = action.error.message || '';
-        state.error =
-          msg.includes('status code 401') || msg.includes('status code 403')
-            ? 'Tu sesión expiró o no tenés permisos para esta acción.'
-            : msg.includes('status code 400') ||
-              msg.includes('status code 409') ||
-              msg.includes('status code 500')
-              ? 'No pudimos guardar los cambios. Revisá la contraseña actual o si el usuario/email ya está en uso.'
-              : 'No pudimos guardar los cambios. Revisá que el servidor esté activo.';
-     })
-  }
-
+        state.error = action.error.message;
+      });
+  },
 });
 
 export const { logout } = userSlice.actions;

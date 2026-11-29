@@ -11,11 +11,12 @@ import './ProtectionScreen.css';
 
 // Genera los puntos de una estrella (para los mareos y el globo "K.O.")
 const starPoints = (cx, cy, outer, inner, points = 5) => {
-    const coords = [];
+    let coords = [];
     for (let i = 0; i < points * 2; i++) {
         const radius = i % 2 === 0 ? outer : inner;
         const angle = (Math.PI / points) * i - Math.PI / 2;
-        coords.push(`${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`);
+        const point = `${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`;
+        coords = [...coords, point];
     }
     return coords.join(' ');
 };

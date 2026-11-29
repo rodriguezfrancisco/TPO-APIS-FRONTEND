@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import axios from 'axios';
 import { logout } from './userSlice';
+import { checkoutOrders } from './orderSlice';
 
 const BASE_URL = 'http://localhost:8080';
 const URL = `${BASE_URL}/products`;
@@ -63,8 +64,6 @@ export const createProduct = createAsyncThunk(
   { serializeError },
 );
 
-// El backend responde solo "created" (no devuelve la imagen), por eso
-// después de subir las fotos el panel vuelve a pedir los productos del vendedor
 export const uploadProductImage = createAsyncThunk(
   'product/uploadProductImage',
   async (imageData) => {
@@ -74,10 +73,10 @@ export const uploadProductImage = createAsyncThunk(
     formData.append('name', file.name);
     formData.append('file', file);
 
-    await axios.post(`${BASE_URL}/images`, formData, {
+    const { data } = await axios.post(`${BASE_URL}/images`, formData, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    return productId;
+    return { productId, imageId: data?.id };
   },
   { serializeError },
 );
@@ -117,6 +116,7 @@ const productSlice = createSlice({
     filters: { keyword: '', categoryId: '', minPrice: '', maxPrice: '' },
     selected: null,
     sellerItems: [],
+    sellerItemsLoaded: false,
     loading: false,
     error: null,
   },
@@ -167,6 +167,7 @@ const productSlice = createSlice({
       .addCase(fetchSellerProducts.fulfilled, (state, action) => {
         state.loading = false;
         state.sellerItems = Array.isArray(action.payload) ? action.payload : [];
+        state.sellerItemsLoaded = true;
       })
       .addCase(fetchSellerProducts.rejected, (state, action) => {
         state.loading = false;
@@ -178,7 +179,9 @@ const productSlice = createSlice({
       })
       .addCase(createProduct.fulfilled, (state, action) => {
         state.loading = false;
-        state.sellerItems = [...state.sellerItems, action.payload];
+        if (state.sellerItemsLoaded) {
+          state.sellerItems = [...state.sellerItems, action.payload];
+        }
       })
       .addCase(createProduct.rejected, (state, action) => {
         state.loading = false;
@@ -188,8 +191,24 @@ const productSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(uploadProductImage.fulfilled, (state) => {
+      .addCase(uploadProductImage.fulfilled, (state, action) => {
         state.loading = false;
+        const { productId, imageId } = action.payload;
+        if (!imageId) return;
+
+        const addImage = (product) => {
+          if (product.id !== productId) return product;
+          const currentIds = product.imageIds || [];
+          return currentIds.includes(imageId)
+            ? product
+            : { ...product, imageIds: [...currentIds, imageId] };
+        };
+
+        state.sellerItems = state.sellerItems.map(addImage);
+        state.items = state.items.map(addImage);
+        if (state.selected) {
+          state.selected = addImage(state.selected);
+        }
       })
       .addCase(uploadProductImage.rejected, (state, action) => {
         state.loading = false;
@@ -234,9 +253,29 @@ const productSlice = createSlice({
         state.loading = false;
         state.error = action.error.message;
       })
+      // Descuenta stock localmente al confirmar una compra sin volver a hacer GET
+      .addCase(checkoutOrders.fulfilled, (state, action) => {
+        const purchasedItems = action.payload.purchasedItems || [];
+
+        const applyStockDiscount = (product) => {
+          const bought = purchasedItems.find((i) => i.productId === product.id);
+          if (!bought) return product;
+          return {
+            ...product,
+            stock: Math.max(0, product.stock - bought.quantity),
+          };
+        };
+
+        state.items = state.items.map(applyStockDiscount);
+        state.sellerItems = state.sellerItems.map(applyStockDiscount);
+        if (state.selected) {
+          state.selected = applyStockDiscount(state.selected);
+        }
+      })
       // Al cerrar sesión se limpian los productos privados del vendedor
       .addCase(logout, (state) => {
         state.sellerItems = [];
+        state.sellerItemsLoaded = false;
       });
   },
 });

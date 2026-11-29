@@ -21,8 +21,7 @@ const UserOrders = () => {
 
     // Estados globales desde Redux
     const { token } = useSelector((state) => state.user);
-    const { items: orders, loading, error } = useSelector((state) => state.order);
-
+    const { items: orders, loaded, loading, error } = useSelector((state) => state.order);
     const orderList = Array.isArray(orders) ? orders : [];
 
     // Filtros y paginación locales
@@ -37,8 +36,10 @@ const UserOrders = () => {
             navigate('/login');
             return;
         }
-        dispatch(fetchOrders(token));
-    }, [token, dispatch, navigate]);
+        if (!loaded) {
+            dispatch(fetchOrders(token));
+        }
+    }, [token, loaded, dispatch, navigate]);
 
     // Volvemos a página 1 si cambia cualquier filtro
     useEffect(() => {

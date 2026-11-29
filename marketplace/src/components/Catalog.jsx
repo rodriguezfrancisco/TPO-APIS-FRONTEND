@@ -28,7 +28,6 @@ const Catalog = () => {
     const { items: products, page, totalPages, filters, loading, error } = useSelector((state) => state.product);
     const { items: categories } = useSelector((state) => state.category);
     const { items: cartItems, error: cartError } = useSelector((state) => state.cart);
-    const { items: orders } = useSelector((state) => state.order);
 
     // Estados locales solo para controlar los inputs y el orden visual
     const [search, setSearch] = useState(filters.keyword);
@@ -59,7 +58,7 @@ const Catalog = () => {
     // y también después de una compra (orders cambia) para actualizar el stock
     useEffect(() => {
         dispatch(fetchProducts({ page, size: PAGE_SIZE, ...filters }));
-    }, [page, filters, orders.length, dispatch]);
+    }, [page, filters, dispatch]);
 
     // Productos sin stock al final, y el resto según el orden elegido
     const visibleProducts = [...products].sort((a, b) => {

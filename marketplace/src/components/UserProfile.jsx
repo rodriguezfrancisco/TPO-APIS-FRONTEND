@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchUsers, updateUser } from './Redux/userSlice';
+import { fetchCurrentUser, updateUser } from './Redux/userSlice';
 import './UserProfile.css';
 
 const UserProfile = () => {
@@ -30,7 +30,7 @@ const UserProfile = () => {
             return;
         }
         if (!currentUser) {
-            dispatch(fetchUsers(token));
+            dispatch(fetchCurrentUser(token));
         }
     }, [token, currentUser, dispatch, navigate]);
 

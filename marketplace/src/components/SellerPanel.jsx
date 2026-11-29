@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchUsers } from './Redux/userSlice';
+import { fetchCurrentUser } from './Redux/userSlice';
 import { fetchCategories, createCategory } from './Redux/categorySlice';
 import { createProduct, uploadProductImage } from './Redux/productSlice';
 import './SellerPanel.css';
@@ -39,7 +39,7 @@ const SellerPanel = () => {
             return;
         }
         if (!currentUser) {
-            dispatch(fetchUsers(token));
+            dispatch(fetchCurrentUser(token));
         }
         if (categories.length === 0) {
             dispatch(fetchCategories());

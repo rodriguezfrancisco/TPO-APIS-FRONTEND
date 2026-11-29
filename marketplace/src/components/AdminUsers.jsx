@@ -35,10 +35,10 @@ const AdminUsers = () => {
             navigate('/login');
             return;
         }
-        if (users.length === 0) {
+        if (currentUser?.role === 'ADMIN' && users.length === 0) {
             dispatch(fetchUsers(token));
         }
-    }, [token, users.length, dispatch, navigate]);
+    }, [token, currentUser, users.length, dispatch, navigate]);
 
     // Cambia el rol de un usuario (PATCH /users/{id}) mediante Redux
     const handleChangeRole = async (userId, newRole) => {

@@ -25,7 +25,6 @@ const ProductDetail = () => {
     const { token } = useSelector((state) => state.user);
     const { selected, loading, error } = useSelector((state) => state.product);
     const { items: cartItems, loading: cartLoading, error: cartError } = useSelector((state) => state.cart);
-    const { items: orders } = useSelector((state) => state.order);
 
     // Estados locales solo de interfaz
     const [selectedImage, setSelectedImage] = useState(0);
@@ -41,7 +40,7 @@ const ProductDetail = () => {
         setCartActionAttempted(false);
         setLocalCartError(null);
         dispatch(fetchProductById(id));
-    }, [id, orders.length, dispatch]);
+    }, [id, dispatch]);
 
     // Evita mostrar brevemente el producto anterior mientras carga el nuevo
     const product = selected && String(selected.id) === String(id) ? selected : null;

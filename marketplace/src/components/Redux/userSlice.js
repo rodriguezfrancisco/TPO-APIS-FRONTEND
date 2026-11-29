@@ -18,18 +18,6 @@ const serializeError = (err) => {
   };
 };
 
-// Saca el username (sub) que viene adentro del token
-const getUsernameFromToken = (token) => {
-  try {
-    const payloadBase64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const bytes = Uint8Array.from(atob(payloadBase64), (c) => c.charCodeAt(0));
-    const payload = JSON.parse(new TextDecoder().decode(bytes));
-    return payload.sub;
-  } catch {
-    return null;
-  }
-};
-
 export const loginUser = createAsyncThunk(
   'user/loginUser',
   async (credentials) => {
@@ -48,15 +36,24 @@ export const registerUser = createAsyncThunk(
   { serializeError },
 );
 
+export const fetchCurrentUser = createAsyncThunk(
+  'user/fetchCurrentUser',
+  async (token) => {
+    const { data } = await axios.get(`${URL}/users/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data;
+  },
+  { serializeError },
+);
+
 export const fetchUsers = createAsyncThunk(
   'user/fetchUsers',
   async (token) => {
     const { data } = await axios.get(`${URL}/users`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    const sub = getUsernameFromToken(token);
-    const currentUser = data.content.find((u) => u.username === sub || u.email === sub);
-    return { users: data.content, currentUser };
+    return data.content;
   },
   { serializeError },
 );
@@ -89,6 +86,7 @@ const userSlice = createSlice({
       state.token = '';
       state.currentUser = null;
       state.items = [];
+      state.error = null;
     },
   },
   extraReducers: (builder) => {
@@ -117,14 +115,25 @@ const userSlice = createSlice({
         state.loading = false;
         state.error = action.error.message;
       })
+      .addCase(fetchCurrentUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchCurrentUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.currentUser = action.payload;
+      })
+      .addCase(fetchCurrentUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message;
+      })
       .addCase(fetchUsers.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchUsers.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload.users;
-        state.currentUser = action.payload.currentUser || null;
+        state.items = action.payload;
       })
       .addCase(fetchUsers.rejected, (state, action) => {
         state.loading = false;

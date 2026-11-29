@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchUsers } from './Redux/userSlice';
+import { fetchCurrentUser } from './Redux/userSlice';
 import { fetchCategories } from './Redux/categorySlice';
 import {
     fetchSellerProducts,
@@ -24,6 +24,7 @@ const SellerPublications = () => {
     const { items: categories } = useSelector((state) => state.category);
     const {
         sellerItems: myProducts,
+        sellerItemsLoaded,
         loading: productLoading,
         error: productError
     } = useSelector((state) => state.product);
@@ -48,7 +49,7 @@ const SellerPublications = () => {
             return;
         }
         if (!currentUser) {
-            dispatch(fetchUsers(token));
+            dispatch(fetchCurrentUser(token));
         }
         if (categories.length === 0) {
             dispatch(fetchCategories());
@@ -56,10 +57,10 @@ const SellerPublications = () => {
     }, [token, currentUser, categories.length, dispatch, navigate]);
 
     useEffect(() => {
-        if (token && role && role !== 'BUYER') {
+        if (token && role && role !== 'BUYER' && !sellerItemsLoaded) {
             dispatch(fetchSellerProducts(token));
         }
-    }, [token, role, dispatch]);
+    }, [token, role, sellerItemsLoaded, dispatch]);
 
     // Volvemos a la primera página cuando cambian pestaña o filtros
     useEffect(() => {

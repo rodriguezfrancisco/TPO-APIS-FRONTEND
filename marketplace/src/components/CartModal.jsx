@@ -170,7 +170,7 @@ const CartModal = ({ isOpen, onClose }) => {
         const result = await dispatch(checkoutOrders({ token, paymentMethod, deliveryMethod }));
 
         if (checkoutOrders.fulfilled.match(result)) {
-            setCompletedOrder(result.payload);
+            setCompletedOrder(result.payload.order);
             setActionAttempted(false);
             resetPaymentFields();
             setStep(3);

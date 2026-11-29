@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { logout, fetchUsers } from './Redux/userSlice';
+import { logout, fetchCurrentUser } from './Redux/userSlice';
 import { fetchCart } from './Redux/cartSlice';
 import { setFilters } from './Redux/productSlice';
 import CartModal from './CartModal';
@@ -23,7 +23,7 @@ const Navbar = () => {
     // Cargamos los datos del usuario logueado si hay token y todavía no está en Redux
     useEffect(() => {
         if (token && !currentUser) {
-            dispatch(fetchUsers(token));
+            dispatch(fetchCurrentUser(token));
         }
     }, [token, currentUser, dispatch]);
 

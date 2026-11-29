@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import axios from 'axios';
+import { logout } from './userSlice';
 
 const URL = 'http://localhost:8080/orders';
 
@@ -31,14 +32,19 @@ export const fetchOrders = createAsyncThunk(
 
 export const checkoutOrders = createAsyncThunk(
   'order/checkoutOrders',
-  async (orderData) => {
+  async (orderData, { getState }) => {
     const { token, paymentMethod, deliveryMethod } = orderData;
+    const purchasedItems = getState().cart.items.map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+    }));
+
     const { data } = await axios.post(
       `${URL}/checkout`,
       { paymentMethod, deliveryMethod },
       { headers: { Authorization: `Bearer ${token}` } },
     );
-    return data;
+    return { order: data, purchasedItems };
   },
   { serializeError },
 );
@@ -47,6 +53,7 @@ const orderSlice = createSlice({
   name: 'order',
   initialState: {
     items: [],
+    loaded: false,
     loading: false,
     error: null,
   },
@@ -60,6 +67,7 @@ const orderSlice = createSlice({
       .addCase(fetchOrders.fulfilled, (state, action) => {
         state.loading = false;
         state.items = action.payload;
+        state.loaded = true;
       })
       .addCase(fetchOrders.rejected, (state, action) => {
         state.loading = false;
@@ -70,12 +78,17 @@ const orderSlice = createSlice({
         state.error = null;
       })
       .addCase(checkoutOrders.fulfilled, (state, action) => {
-        state.items = [...state.items, action.payload];
+        state.items = [...state.items, action.payload.order];
         state.loading = false;
       })
       .addCase(checkoutOrders.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message;
+      })
+      .addCase(logout, (state) => {
+        state.items = [];
+        state.loaded = false;
+        state.error = null;
       });
   },
 });
